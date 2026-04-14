@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: seatunnel-master
+  namespace: seatunnel
+  labels:
+    app: seatunnel-master
+spec:
+  selector:
+    app: seatunnel-master
+  ports:
+    - name: internal-communication
+      port: 5801
+      targetPort: 5801
+  clusterIP: None

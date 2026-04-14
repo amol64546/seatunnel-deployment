@@ -1,0 +1,42 @@
+seatunnel:
+  engine:
+    # event-report-http:
+    #     url: "http://bob-service.dev-mobius.svc.cluster.local:8080/v1.0/pipeline/etl/set-status"
+    #     headers:
+    #       Content-Type: application/json
+    classloader-cache-mode: true
+    history-job-expire-minutes: 1440
+    backup-count: 1
+    queue-type: blockingqueue
+    print-execution-info-interval: 60
+    print-job-metrics-info-interval: 60
+    coordinator-service:
+      core-thread-num: 30
+      max-thread-num: 1000
+    slot-service:
+      dynamic-slot: false
+      slot-num: 50
+    job-schedule-strategy: WAIT
+    checkpoint:
+      interval: 30000
+      timeout: 300000
+      storage:
+        type: hdfs
+        max-retained: 3
+        plugin-config:
+          namespace: /mnt/seatunnel/checkpoint_snapshot
+          storage.type: hdfs
+          disable.cache: false
+          fs.defaultFS: file:///
+    telemetry:
+      metric:
+        enabled: true
+      log:
+        scheduled-deletion-enable: true
+    http:
+      enable-http: true
+      port: 8080
+      # context-path: /seatunnel
+      # enable-basic-auth: true
+      # basic-auth-username: "admin"
+      # basic-auth-password: "admin"

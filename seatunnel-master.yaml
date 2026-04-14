@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: seatunnel-master
+  namespace: seatunnel
+  labels:
+    app: seatunnel-master
+  annotations:
+    configmap.reloader.stakater.com/reload: "seatunnel-config"
+spec:
+  serviceName: "seatunnel-master"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: seatunnel-master
+  template:
+    metadata:
+      labels:
+        app: seatunnel-master
+    spec:
+      containers:
+        - name: seatunnel-master
+          image: amol64546/seatunnel:2.3.11
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5801
+              name: client
+            - containerPort: 8080
+              name: ui
+          command:
+            - "/bin/sh"
+            - "-c"
+            - "/opt/seatunnel/bin/seatunnel-cluster.sh -r master -DJvmOption=-Xms1G -Xmx1G"
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1G
+            limits:
+              cpu: "1"
+              memory: 1G
+          volumeMounts:
+            - name: seatunnel-config
+              mountPath: "/opt/seatunnel/config/hazelcast-master.yaml"
+              subPath: hazelcast-master.yaml
+            - name: seatunnel-config
+              mountPath: "/opt/seatunnel/config/hazelcast-client.yaml"
+              subPath: hazelcast-client.yaml
+            - name: seatunnel-config
+              mountPath: "/opt/seatunnel/config/seatunnel.yaml"
+              subPath: seatunnel.yaml
+            - name: seatunnel-config
+              mountPath: "/opt/seatunnel/config/log4j2.properties"
+              subPath: log4j2.properties
+
+            - name: seatunnel-master-pvc
+              mountPath: /mnt/seatunnel
+            - name: seatunnel-pvc
+              mountPath: /opt/seatunnel/connectors
+              subPath: connectors
+            - name: seatunnel-pvc
+              mountPath: /opt/seatunnel/lib
+              subPath: lib
+      volumes:
+        - name: seatunnel-config
+          configMap:
+            name: seatunnel-config
+        - name: seatunnel-pvc
+          persistentVolumeClaim:
+            claimName: seatunnel-pvc
+        - name: seatunnel-master-pvc
+          persistentVolumeClaim:
+            claimName: seatunnel-master-pvc

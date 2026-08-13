@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: seatunnel-worker
-          image: amol64546/seatunnel:2.3.11
+          image: amol64546/seatunnel:2.3.13
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5802
@@ -48,17 +48,11 @@ spec:
             - name: seatunnel-config
               mountPath: "/opt/seatunnel/config/log4j2.properties"
               subPath: log4j2.properties
+            - name: seatunnel-config
+              mountPath: "/opt/seatunnel/config/log4j2_client.properties"
+              subPath: log4j2_client.properties
 
-            - name: seatunnel-pvc
-              mountPath: /opt/seatunnel/connectors
-              subPath: connectors
-            - name: seatunnel-pvc
-              mountPath: /opt/seatunnel/lib
-              subPath: lib
       volumes:
         - name: seatunnel-config
           configMap:
             name: seatunnel-config
-        - name: seatunnel-pvc
-          persistentVolumeClaim:
-            claimName: seatunnel-pvc
